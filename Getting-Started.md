@@ -1,3 +1,15 @@
+## Installation
+
+First, [install the Cap'n Proto tools][install].  Then, install the Go support
+by running the following:
+
+```
+# Be sure you have $GOPATH set.
+$ go get -u zombiezen.com/go/capnproto/...
+```
+
+[install]: https://capnproto.org/install.html
+
 ## What is Cap'n Proto?
 
 Cap'n Proto is [a language-agnostic serialization format][capnproto].  Given a
