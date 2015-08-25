@@ -58,7 +58,7 @@ func main() {
 	book.SetPageCount(1440)
 
 	// Write the message to stdout.
-	err := capnp.NewEncoder(os.Stdout).Encode(msg)
+	err = capnp.NewEncoder(os.Stdout).Encode(msg)
 	if err != nil {
 		panic(err)
 	}
