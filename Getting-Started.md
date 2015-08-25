@@ -2,7 +2,7 @@
 
 Cap'n Proto is a language-agnostic serialization format.  Given a simple schema like this:
 
-```!capnp
+```capnp
 using Go = import "zombiezen.com/go/capnproto/go.capnp";
 @0x85d3acc39d94e0f8;
 $Go.package("books");
@@ -19,7 +19,7 @@ struct Book {
 
 You can use it to write data structures to byte streams, like so:
 
-```!go
+```go
 package main
 
 import (
