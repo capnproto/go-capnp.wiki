@@ -5,7 +5,7 @@ by running the following:
 
 ```
 # Be sure you have $GOPATH set.
-$ go get -u zombiezen.com/go/capnproto/...
+$ go get -u zombiezen.com/go/capnproto2/...
 ```
 
 [install]: https://capnproto.org/install.html
@@ -16,7 +16,7 @@ Cap'n Proto is [a language-agnostic serialization format][capnproto].  Given a
 simple schema like this:
 
 ```capnp
-using Go = import "zombiezen.com/go/capnproto/go.capnp";
+using Go = import "zombiezen.com/go/capnproto2/go.capnp";
 @0x85d3acc39d94e0f8;
 $Go.package("books");
 $Go.import("foo/books");
@@ -39,7 +39,7 @@ import (
 	"os"
 
 	"foo/books"
-	"zombiezen.com/go/capnproto"
+	"zombiezen.com/go/capnproto2"
 )
 
 func main() {
@@ -75,7 +75,7 @@ import (
 	"os"
 
 	"foo/books"
-	"zombiezen.com/go/capnproto"
+	"zombiezen.com/go/capnproto2"
 )
 
 func main() {
@@ -124,7 +124,7 @@ connection -- you can make method calls on objects in other processes.
 The first step is to define an interface inside your schema:
 
 ```capnp
-using Go = import "zombiezen.com/go/capnproto/go.capnp";
+using Go = import "zombiezen.com/go/capnproto2/go.capnp";
 @0xdb8274f9144abc7e;
 $Go.package("hashes");
 $Go.import("foo/hashes");
@@ -152,7 +152,7 @@ import (
 
 	"foo/hashes"
 	"golang.org/x/net/context"
-	"zombiezen.com/go/capnproto/rpc"
+	"zombiezen.com/go/capnproto2/rpc"
 )
 
 // hashFactory is a local implementation of HashFactory.
@@ -269,5 +269,5 @@ client API, whereas the [rpc package docs][pkg-capnp] detail how to initiate an
 RPC connection.
 
 [schema]: https://capnproto.org/language.html
-[pkg-capnp]: https://godoc.org/zombiezen.com/go/capnproto
-[pkg-rpc]: https://godoc.org/zombiezen.com/go/capnproto/rpc
+[pkg-capnp]: https://godoc.org/zombiezen.com/go/capnproto2
+[pkg-rpc]: https://godoc.org/zombiezen.com/go/capnproto2/rpc

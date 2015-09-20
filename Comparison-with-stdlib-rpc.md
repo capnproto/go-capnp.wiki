@@ -13,4 +13,4 @@ Go's standard library includes [`net/rpc`](https://golang.org/pkg/net/rpc/), whi
 ## Disadvantages
 
 - **Code generation makes your build process somewhat more complicated.**  The `go generate` command alleviates this.
-- **No support for HTTP out-of-the-box**.  Pull requests for such a [`Transport`](https://godoc.org/zombiezen.com/go/capnproto/rpc#Transport) implementation are welcome. :)
+- **No support for HTTP out-of-the-box**.  Pull requests for such a [`Transport`](https://godoc.org/zombiezen.com/go/capnproto2/rpc#Transport) implementation are welcome. :)
