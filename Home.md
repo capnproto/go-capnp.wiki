@@ -1,9 +1,9 @@
-# go-capnproto2 Wiki
-
 ## News
 
 20 September 2015: Based on [this thread][renamethread], I have changed the
 import path to `zombiezen.com/go/capnproto2`.
+
+---
 
 22 August 2015: API breakage time!  Grep through the commit history for "API
 change" to see precise changes.  The main impact on application code is that
@@ -13,6 +13,8 @@ improve consistency with generated code.
 
 On the flip side, I am now marking the API as stable, barring major changes to
 the Cap'n Proto specification.  See the API stability section below.
+
+---
 
 16 August 2015: I'm cleaning up the API to make it more Go-like.  This change
 will mostly affect those that were using the runtime library directly, but the
@@ -34,12 +36,18 @@ without breaking callers.  The main goals are:
   confusing.  By making the generated code embed exactly the pointer type they
   need, this should reduce memory usage and provide more type checking.
 
+---
+
 6 August 2015: **Level 1 RPC support** with some [known issues][issues].  I've
 added a section about compatibility guarantees below. -Ross
+
+---
 
 23 July 2015: **Level 0 RPC support (and parts of Level 1)!**
 
 The rest of Level 1 will be coming soon. -Ross
+
+---
 
 19 February 2015: This is a fork of Jason Aten's [go-capnproto branch][glycerine]
 that supports Cap'n Proto interfaces.  It's not API compatible, as I chose to
@@ -47,6 +55,8 @@ clean up some of the naming rules to bring it more in line with the Protobuf
 code generator.  Jason has agreed that this should live as its own fork for a
 while, but I will try to upstream as much as possible.  As a result, some
 branches in this repo may be used to push smaller features back upstream. -Ross
+
+---
 
 5 April 2014: James McKaskill, the author of go-capnproto (https://github.com/jmckaskill/go-capnproto), 
 has been super busy of late, so I agreed to take over as maintainer. This branch 
