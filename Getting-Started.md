@@ -1,19 +1,17 @@
 ## Installation
 
-First, [install the Cap'n Proto tools][install].  Then, install the Go support
-by running the following:
+First, [install the Cap'n Proto tools][https://capnproto.org/install.html].
+Then, install the Go support by running the following:
 
 ```
 # Be sure you have $GOPATH set.
 $ go get -u zombiezen.com/go/capnproto2/...
 ```
 
-[install]: https://capnproto.org/install.html
-
 ## What is Cap'n Proto?
 
-Cap'n Proto is [a language-agnostic serialization format][capnproto].  Given a
-simple schema like this:
+Cap'n Proto is [a language-agnostic serialization format][capnproto].
+Given a simple schema like this:
 
 ```capnp
 using Go = import "zombiezen.com/go/capnproto2/go.capnp";
@@ -101,8 +99,8 @@ func main() {
 }
 ```
 
-Cap'n Proto works by generating code: your schema can be converted to code for
-[any language that Cap'n Proto supports][otherlang].  For Go, you would use:
+Cap'n Proto works by generating code: your schema can be converted to code for [any language that Cap'n Proto supports][otherlang].
+For Go, you would use:
 
 ```bash
 $ capnp compile -ogo foo/books.capnp
@@ -115,11 +113,9 @@ This would generate a file `foo/books.capnp.go`.
 
 ### Remote calls using interfaces
 
-Serializing data structures is useful, but the real power of Cap'n Proto is [the
-RPC Protocol][rpc].  RPC (remote procedure call) is a form of network
-communication that allows you to make function calls between processes, often on
-different machines.  Just by providing a byte stream -- like a pipe or a network
-connection -- you can make method calls on objects in other processes.
+Serializing data structures is useful, but the real power of Cap'n Proto is [the RPC Protocol][rpc].
+RPC (remote procedure call) is a form of network communication that allows you to make function calls between processes, often on different machines.
+Just by providing a byte stream -- like a pipe or a network connection -- you can make method calls on objects in other processes.
 
 The first step is to define an interface inside your schema:
 
@@ -246,27 +242,21 @@ func main() {
 }
 ```
 
-For the sake of simplicity, this example uses an in-memory pipe, but you can use
-TCP connections, Unix pipes, or any other type that implements
-`io.ReadWriteCloser`.
+For the sake of simplicity, this example uses an in-memory pipe, but you can use TCP connections, Unix pipes, or any other type that implements `io.ReadWriteCloser`.
 
-The return type for a client call is a promise, not an immediate value.  It
-isn't until the `Struct()` method is called on a method that the `client`
-function blocks on the remote side.  This relies on a feature of the Cap'n Proto
-RPC protocol called [promise pipelining][pipelining].  The upshot is that this
-function only requires one network round trip to receive its results, even
-though there were multiple chained calls.  This is one of Cap'n Proto's key
-advantages.
+The return type for a client call is a promise, not an immediate value.
+It isn't until the `Struct()` method is called on a method that the `client` function blocks on the remote side.
+This relies on a feature of the Cap'n Proto RPC protocol called [promise pipelining][pipelining].
+The upshot is that this function only requires one network round trip to receive its results, even though there were multiple chained calls.
+This is one of Cap'n Proto's key advantages.
 
 [rpc]: https://capnproto.org/rpc.html
 [pipelining]: https://capnproto.org/news/2013-12-13-promise-pipelining-capnproto-vs-ice.html
 
 ## Further Reading
 
-For more details on writing schemas, see the [Cap'n Proto language
-reference][schema].  The [capnp package docs][pkg-capnp] detail the encoding and
-client API, whereas the [rpc package docs][pkg-capnp] detail how to initiate an
-RPC connection.
+For more details on writing schemas, see the [Cap'n Proto language reference][schema].
+The [capnp package docs][pkg-capnp] detail the encoding and client API, whereas the [rpc package docs][pkg-capnp] detail how to initiate an RPC connection.
 
 [schema]: https://capnproto.org/language.html
 [pkg-capnp]: https://godoc.org/zombiezen.com/go/capnproto2
