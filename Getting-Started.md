@@ -1,6 +1,6 @@
 ## Installation
 
-First, [install the Cap'n Proto tools][https://capnproto.org/install.html].
+First, [install the Cap'n Proto tools](https://capnproto.org/install.html).
 Then, install the Go support by running the following:
 
 ```
