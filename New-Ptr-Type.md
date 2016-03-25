@@ -1,7 +1,6 @@
 Author: @zombiezen
 
-This page describes a large backward-compatible API change that is being made.
-Parts are still work-in-progress; you can preview it in the [ptr branch](https://github.com/zombiezen/go-capnproto2/tree/ptr).
+This page describes a large backward-compatible API change that was made on 2016-03-25.
 
 ## Rationale
 
@@ -22,7 +21,7 @@ However, if your application provides generic functions over Cap'n Proto objects
 
 ## Migrating Code
 
-**TODO** When the API is finalized, I'm going to try to include [eg](https://godoc.org/golang.org/x/tools/cmd/eg) refactor examples to automate migrations.
+Since upgrading to the new code path requires type changes, this is difficult to do in an automated manner.  In general, use the `capnp.Ptr` type over the `capnp.Pointer` type, and follow the deprecation notices to see what you should use instead.  As long as your application code doesn't directly use `capnp.Pointer` (most applications), you don't need to make any changes: just regenerate the code for your schemas.
 
 ## Details
 
