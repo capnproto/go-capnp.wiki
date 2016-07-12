@@ -14,7 +14,7 @@ Cap'n Proto is [a language-agnostic serialization format][capnproto].
 Given a simple schema like this:
 
 ```capnp
-using Go = import "zombiezen.com/go/capnproto2/go.capnp";
+using Go = import "/go.capnp";
 @0x85d3acc39d94e0f8;
 $Go.package("books");
 $Go.import("foo/books");
@@ -103,7 +103,7 @@ Cap'n Proto works by generating code: your schema can be converted to code for [
 For Go, you would use:
 
 ```bash
-$ capnp compile -ogo foo/books.capnp
+$ capnp compile -I$GOROOT/src/zombiezen.com/go/capnproto2/std -ogo foo/books.capnp
 ```
 
 This would generate a file `foo/books.capnp.go`.
@@ -120,7 +120,7 @@ Just by providing a byte stream -- like a pipe or a network connection -- you ca
 The first step is to define an interface inside your schema:
 
 ```capnp
-using Go = import "zombiezen.com/go/capnproto2/go.capnp";
+using Go = import "/go.capnp";
 @0xdb8274f9144abc7e;
 $Go.package("hashes");
 $Go.import("foo/hashes");
