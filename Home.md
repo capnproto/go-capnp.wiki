@@ -1,5 +1,9 @@
 ## News
 
+25 March 2016: `capnp.Pointer` is deprecated; use `capnp.Ptr`.  [[Details|New Ptr Type]]
+
+---
+
 20 September 2015: Based on [this thread][renamethread], I have changed the
 import path to `zombiezen.com/go/capnproto2`.
 
