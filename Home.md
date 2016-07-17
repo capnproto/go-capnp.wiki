@@ -1,6 +1,12 @@
 ## News
 
-17 July 2016: New `pogs` package!  You can now convert between Go structs and Cap'n Proto structs.  [Docs](https://godoc.org/zombiezen.com/go/capnproto2/pogs)
+17 July 2016: New `pogs` package!  You can now convert between Go structs and Cap'n Proto structs using reflection.  From the release announcment:
+
+> If you're using go-capnproto2, there's a new subpackage: pogs (Plain Ol' Go Structs).  It exposes two easy-to-use functions that convert Cap'n Proto structs to and from plain Go structs using reflection.  This means that you can define structs that do narrow reads and writes, similar to the encoding/json package in Go's standard library.
+
+> This method of using go-capnproto2 is fully interoperable with existing code: under the hood, the pogs package uses the same logic for accessing and setting fields as the generated code, but it walks over the Cap'n Proto schema and the Go reflection API to map between the two.  Obviously, this will be slower than accessing fields using the generated code since it uses reflection and copies memory.  However, for less performance-sensitive code, this may be an acceptable tradeoff.
+
+> This feature is well unit-tested, but is relatively new code, so please file bugs as you find rough edges.  To grab this package, run `go get -u zombiezen.com/go/capnproto2/pogs` and check out the docs on [godoc](https://godoc.org/zombiezen.com/go/capnproto2/pogs).
 
 ---
 
