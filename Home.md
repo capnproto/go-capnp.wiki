@@ -1,5 +1,9 @@
 ## News
 
+17 July 2016: New `pogs` package!  You can now convert between Go structs and Cap'n Proto structs.  [Docs](https://godoc.org/zombiezen.com/go/capnproto2/pogs)
+
+---
+
 25 March 2016: `capnp.Pointer` is deprecated; use `capnp.Ptr`.  [[Details|New Ptr Type]]
 
 ---
