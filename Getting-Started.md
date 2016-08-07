@@ -103,7 +103,7 @@ Cap'n Proto works by generating code: your schema can be converted to code for [
 For Go, you would use:
 
 ```bash
-$ capnp compile -I$GOROOT/src/zombiezen.com/go/capnproto2/std -ogo foo/books.capnp
+$ capnp compile -I$GOPATH/src/zombiezen.com/go/capnproto2/std -ogo foo/books.capnp
 ```
 
 This would generate a file `foo/books.capnp.go`.
