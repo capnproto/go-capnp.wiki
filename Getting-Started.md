@@ -41,7 +41,7 @@ This generates the file `foo/books.capnp.go`.
 
 ### Marshaling and Unmarshaling Data
 
-The data structures contained in `foo/books.capnp.go` are regular Go structs that can be imported into your programs.  Moreover, these can be written to byte-streams.
+The data structures contained in `foo/books.capnp.go` are special Go structs that can be imported into your programs.  Moreover, these can be written to byte-streams.
 
 ```go
 package main
