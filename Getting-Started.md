@@ -8,7 +8,7 @@ Note that the repository **MUST** be in `$GOPATH/src` and **not** in `$GOPATH/pk
 To ensure this repository is stored at the correct path, there are two options:
 
 1. `GO111MODULE=off go get -u capnproto.org/go/capnp/v3/`
-1. Run `git clone capnproto.org/go/capnp/v3` within `$GOPATH/src/capnproto.org/go`
+1. Run `git clone capnproto.org/go/capnp` within `$GOPATH/src/capnproto.org/go`
 
 ## Compiling Schema Files
 
