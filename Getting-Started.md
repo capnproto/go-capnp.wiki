@@ -31,6 +31,8 @@ struct Book {
 }
 ```
 
+capnpc-go requires two [_annotations_](https://capnproto.org/language.html#annotations) for all files: `package` and `import`. `package` is needed to know what package to place at the head of the generated file and what identifier to use when referring to the type from another package. `import` should be the fully qualified import path, and is used to generate the import statement from other packages and to detect when two types are in the same package. Compilation will fail unless these annotations are present.
+
 To compile this schema into Go code, run the following command:
 
 ```bash
