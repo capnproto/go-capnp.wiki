@@ -2,13 +2,11 @@
 
 First, [install the Cap'n Proto tools](https://capnproto.org/install.html).
 
-Then, install the Go compiler plugin by fetching the `capnproto.org/go/capnp/v3` repo.
-Note that the repository **MUST** be in `$GOPATH/src` and **not** in `$GOPATH/pkg`, the latter of which is the default target when using `go get` with Go 1.13 and up.
-
-To ensure this repository is stored at the correct path, there are two options:
-
-1. `GO111MODULE=off go get -u capnproto.org/go/capnp/v3/`
-1. Run `git clone capnproto.org/go/capnp` within `$GOPATH/src/capnproto.org/go`
+Then, run the following commands:
+```bash
+go install capnproto.org/go/capnp/v3/capnpc-go@latest  # install go compiler plugin
+GO111MODULE=off go get -u capnproto.org/go/capnp/v3/  # install go-capnproto to $GOPATH
+```
 
 ## Compiling Schema Files
 
