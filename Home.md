@@ -1,3 +1,13 @@
+## Quickstart
+
+- [Start here][getting-started] to get started with:
+  - Installation
+  - Compiling schema files
+  - Marshalling data
+  - Remote Procedure Calls
+
+- The [package documentation](https://pkg.go.dev/capnproto.org/go/capnp/v3#pkg-overview) contains additional details about implementation.
+
 ## News
 
 **28 October 2021:**  Following the recent merging of the `v3` branch into `main`, the [Getting Started][getting-started] Wiki page has been updated to reflect the new v3 syntax.  We will be prioritizing development of version 3 and encourage all users to make the switch.
