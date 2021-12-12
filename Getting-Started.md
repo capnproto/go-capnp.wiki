@@ -37,7 +37,13 @@ To compile this schema into Go code, run the following command:
 capnp compile -I$GOPATH/src/capnproto.org/go/capnp/std -ogo foo/books.capnp
 ```
 
-This generates the file `foo/books.capnp.go`.
+This generates the file `foo/books.capnp.go`. If you encounter the error:
+
+```bash
+go: no such plugin (executable should be 'capnpc-go')
+go: plugin failed: exit code 1
+```
+then ensure your `$PATH` is set to include `$GOPATH/bin` (e.g. `export PATH=$PATH:$GOPATH/bin` or similar).
 
 ### Marshaling and Unmarshaling Data
 
