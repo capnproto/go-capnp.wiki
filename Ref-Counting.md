@@ -1,8 +1,10 @@
 ## Rules for Ref Counting
 
-1. By default, the caller is responsible for calling `Release()` on a capability when finished.
-2. Calling `foo.Bar(baz)` where `foo` and `baz` are capabilities transfers ownership of `foo` to `baz`.  The `foo` instance will call `bar.Release()` when finished.
-3. Capabilities received as arguments to an RPC handler are **borrowed** and will be released when the RPC handler returns. Calling `AddRef()` returns a capability that persists beyond the scope of the RPC handler, at which point Rule 1 applies.
+1. Each reference to a capability has an "owner." The owner is responsible for calling `.Release()` on the reference when it is no longer needed.
+2. Generated `Foo_ServerToClient` methods return a capability referenced owned by the caller.
+3. The `.AddRef()` method returns a new reference to the same underlying capability, which is owned by the caller.
+4. Calling `foo.Bar(baz)` where `foo` and `baz` are capabilities transfers ownership of `baz` to `foo`.  The `foo` instance will call `baz.Release()` when finished.
+5. Capabilities received as arguments to an RPC handler are **borrowed** and will be released when the RPC handler returns. Calling `AddRef()` returns a capability (owned by the caller) that may persist beyond the scope of the RPC handler, per rule 3.
 
 ### Special Cases
 
