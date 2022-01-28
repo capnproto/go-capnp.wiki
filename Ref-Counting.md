@@ -6,4 +6,4 @@
 
 ### Special Cases
 
-1. [ [BUG](https://github.com/capnproto/go-capnproto2/issues/214) ] Passing a capability to itself causes a deadlock.
+1. [ [BUG](https://github.com/capnproto/go-capnproto2/issues/214) ] Passing the last reference for a capability to itself causes a deadlock.
