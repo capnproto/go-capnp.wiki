@@ -127,158 +127,427 @@ Lastly, [packed encodings](https://capnproto.org/encoding.html#Packing) are supp
 - [`MarshalPacked`](https://pkg.go.dev/capnproto.org/go/capnp/v3#MarshalPacked)
 - [`UnmarshalPacked`](https://pkg.go.dev/capnproto.org/go/capnp/v3#UnmarshalPacked)
 
-### Remote calls using interfaces
+## Remote calls using interfaces
 
 Serializing data structures is useful, but the real power of Cap'n Proto is [the RPC Protocol][rpc].
-RPC (remote procedure call) is a form of network communication that allows you to make function calls between processes, often on different machines.
+RPC (remote procedure call) is a form of network communication that allows you to make function calls between processes, often on different machines. Just by providing a byte stream -- like a pipe or a network connection -- you can make method calls on objects in other processes.
 
-Just by providing a byte stream -- like a pipe or a network connection -- you can make method calls on objects in other processes.
+### Schema
 
 The first step is to define an interface inside your schema:
 
 ```capnp
 using Go = import "/go.capnp";
-@0xdb8274f9144abc7e;
-$Go.package("hashes");
-$Go.import("foo/hashes");
+@0xf454c62f08bc504b;
+$Go.package("logger");
+$Go.import("logger");
 
-interface HashFactory {
-    newSha1 @0 () -> (hash :Hash);
+struct Level {
+    enum LogLevel {
+        debug @0;
+        info @1;
+        error @2;
+    }
+    level @0 :LogLevel;
 }
 
-interface Hash {
-    write @0 (data :Data) -> ();
-    sum @1 () -> (hash :Data);
+interface Logger {
+    debug @0 (msg :Text) -> ();
+    info @1 (msg :Text) -> ();
+    error @2 (msg :Text) -> ();
+    getLogLevel @3 () -> (level :Level);
+}
+
+```
+
+When defining an interface in Cap'n Proto, it's helpful to think of the generated RPC code as a "server". While it's not a server in the standard sense of a gRPC or HTTP server, there are several architectural patterns which you can use that will ease the overall adoption of Cap'n Proto if you think of the generated RPC implementation as a server.
+
+### Adapter Pattern
+
+The recommended pattern while learning Cap'n Proto is the [adapter pattern](https://golangbyexample.com/adapter-design-pattern-go/), as it's likely going to be the easiest to integrate into your existing code base. Using the example interface schema, you would also want a native Go interface and equivalent type:
+
+```
+type LogLevel uint16
+
+type ILogger interface {
+	Debug(msg string)
+	Info(msg string)
+	Error(msg string)
 }
 ```
 
-Implementing the interface is straightforward:
+It's helpful to think of the generated RPC "server" interface as being the adapter to the actual implementation of the internal `ILogger`. Ultimately, you can implement the generated `Logger_Server` as an implementation of `ILogger`, but it's not recommended. This inherently ties your code to go-capnproto2, and makes it hard to decouple or safely maintain. Generally, you'll want a native Go interface that's identical to your Cap'n Proto interface definition and use the generated RPC "server" as the adapter between your native Go interface and whatever is making the RPC call.
+
+### Implementation
+
+Now you need an actual implementation. This example uses the stdlib `log` package for simplicity as a way to represent your existing code base.
+
+```go
+var _ ILogger = (*internalLogger)(nil)
+
+type internalLogger struct {
+	logger *log.Logger
+}
+
+func (il *internalLogger) Debug(msg string) {
+	il.logger.Print(msg)
+}
+
+func (il *internalLogger) Info(msg string) {
+	il.logger.Print(msg)
+}
+
+func (il *internalLogger) Error(msg string) {
+	il.logger.Fatal(msg)
+}
+
+func (il *internalLogger) GetLogLevel() LogLevel {
+	return LogLevel(0)
+}
+```
+
+Using the adapter pattern, there are two adaptations that you want to make, the first being for the enum:
+
+```go
+var logLevelAdapter = map[LogLevel]pkg.Level_LogLevel{
+	0: pkg.Level_LogLevel_debug,
+	1: pkg.Level_LogLevel_info,
+	2: pkg.Level_LogLevel_error,
+}
+
+var logLevelReverseAdapter = map[pkg.Level_LogLevel]LogLevel{
+	pkg.Level_LogLevel_debug: LogLevel(0),
+	pkg.Level_LogLevel_info:  LogLevel(1),
+	pkg.Level_LogLevel_error: LogLevel(2),
+}
+```
+
+And the second being for the "server" implementation:
+
+```go
+var _ pkg.Logger_Server = (*loggerAdapterServer)(nil)
+
+type loggerAdapterServer struct {
+	*internalLogger
+}
+
+func (las *loggerAdapterServer) Debug(_ context.Context, call pkg.Logger_debug) error {
+	msgPayload, err := call.Args().Msg()
+	if err != nil {
+		return err
+	}
+
+	las.internalLogger.Debug(msgPayload)
+	return nil
+}
+
+func (las *loggerAdapterServer) Info(_ context.Context, call pkg.Logger_info) error {
+	msgPayload, err := call.Args().Msg()
+	if err != nil {
+		return err
+	}
+
+	las.internalLogger.Info(msgPayload)
+	return nil
+}
+
+func (las *loggerAdapterServer) Error(_ context.Context, call pkg.Logger_error) error {
+	msgPayload, err := call.Args().Msg()
+	if err != nil {
+		return err
+	}
+
+	las.internalLogger.Error(msgPayload)
+	return nil
+}
+
+func (las *loggerAdapterServer) GetLogLevel(_ context.Context, call pkg.Logger_getLogLevel) error {
+	results, err := call.AllocResults()
+	if err != nil {
+		return err
+	}
+
+	level := logLevelAdapter[las.internalLogger.GetLogLevel()]
+
+	levelMsg, err := results.NewLevel()
+	if err != nil {
+		return err
+	}
+	levelMsg.SetLevel(level)
+
+	return nil
+}
+```
+
+### RPC Serving
+
+You will also need a "serving" method, which is what accepts the RPC calls over the `io.ReadWriteCloser` implementation.
+
+```go
+func serveLogger(ctx context.Context, rwc io.ReadWriteCloser) error {
+	// Create a new locally implemented logger.
+	main := pkg.Logger_ServerToClient(&loggerAdapterServer{
+		internalLogger: &internalLogger{logger: log.New(os.Stdout, "", log.LstdFlags)},
+	}, &server.Policy{MaxConcurrentCalls: 250})
+
+	// Listen for calls, using the logger as the bootstrap interface.
+	conn := rpc.NewConn(rpc.NewStreamTransport(rwc), &rpc.Options{
+		BootstrapClient: main.Client,
+	})
+	defer conn.Close()
+
+	// Wait for connection to abort.
+	select {
+	case <-conn.Done():
+		return nil
+	case <-ctx.Done():
+		return conn.Close()
+	}
+}
+```
+
+Once all this is put together, then you can consume the remote interface in a fairly straightforward manner!
+
+```go
+func main() {
+	ctx := context.Background()
+
+	// minic the network with a net pipe
+	// what you call it doesn't matter, they're just named this
+	// way so it's easier to understand
+	serverSideConn, clientSideConn := net.Pipe()
+
+	// "start the server"
+	go serveLogger(ctx, serverSideConn)
+
+	// now we build a client with the defaults
+	clientConn := rpc.NewConn(rpc.NewStreamTransport(clientSideConn), nil)
+	defer clientConn.Close()
+
+	// now we generate the "client"
+	// it's just called "logger" to make it a bit easier to understand
+	logger := pkg.Logger{Client: clientConn.Bootstrap(ctx)}
+
+	// send an info message!
+	// we have to set the params in the delegate because of how capnp
+	// might wait to send the message, so this allows it to allocate memory
+	// more effectively.
+	_, freeInfoMsg := logger.Info(ctx, func(params pkg.Logger_info_Params) error {
+		err := params.SetMsg("info message!")
+		if err != nil {
+			return err
+		}
+		return nil
+	})
+	defer freeInfoMsg()
+
+	logLevelResponse, freelogLevelResp := logger.GetLogLevel(ctx, func(params pkg.Logger_getLogLevel_Params) error {
+		return nil
+	})
+	defer freelogLevelResp()
+
+	logLevelResults, err := logLevelResponse.Struct()
+	if err != nil {
+		panic(err)
+	}
+
+	level, err := logLevelResults.Level()
+	if err != nil {
+		panic(err)
+	}
+	
+	fmt.Printf("log level is %d", logLevelReverseAdapter[level.Level()])
+}
+```
+
+### Putting it all together
+
+You can generate the logger schema with `mkdir pkg && capnp compile -I $(go env GOPATH)/src/capnproto.org/go/capnp/std -ogo:pkg *.capnp` - then run `go get -v ./...` to get all the necessary packages. The code below is all of the same code that's referenced above, just compiled into a single file for easy review.
 
 ```go
 package main
 
 import (
-    "crypto/sha1"
-    "fmt"
-    "hash"
-    "io"
+	"context"
+	"fmt"
+	"io"
+	"log"
+	"net"
+	"os"
 
-    "foo/hashes"
-    "golang.org/x/net/context"
-    "capnproto.org/go/capnp/v3/rpc"
+	"capnproto.org/go/capnp/v3/rpc"
+	"capnproto.org/go/capnp/v3/server"
+	"logger/pkg"
 )
 
-// hashFactory is a local implementation of HashFactory.
-type hashFactory struct{}
-
-func (hf hashFactory) NewSha1(_ context.Context, call hashes.HashFactory_newSha1) error {
-    // Create a new locally implemented Hash capability.
-    hs := hashes.Hash_ServerToClient(hashServer{sha1.New()})
-    // Notice that methods can return other interfaces.
-    return call.Results.SetHash(hs)
-}
-
-// hashServer is a local implementation of Hash.
-type hashServer struct {
-    h hash.Hash
-}
-
-func (hs hashServer) Write(_ context.Context, call hashes.Hash_write) error {
-    data, err := call.Args().Data()
-    if err != nil {
-        return err
-    }
-
-    _, err = hs.h.Write(data)
-    return err
-}
-
-func (hs hashServer) Sum(call hashes.Hash_sum) error {
-    res, err := call.AllocResults()
-    if err != nil {
-        return err
-    }
-
-    b := hs.h.Sum(nil)
-    return res.SetHash(b)
-}
-
-func serveHash(ctx context.Context, rwc io.ReadWriteCloser) error {
-    // Create a new locally implemented HashFactory.
-    main := hashes.HashFactory_ServerToClient(hashFactory{})
-
-    // Listen for calls, using the HashFactory as the bootstrap interface.
-    conn := rpc.NewConn(rpc.NewStreamTransport(rwc), &rpc.Options{
-        BootstrapClient:  main.Client,
-    })
-    defer conn.Close()
-
-
-    // Wait for connection to abort.
-    select {
-    case <-conn.Done():
-        return nil
-    case <-ctx.Done():
-        return conn.Close()
-    }
-```
-
-And then using it in a client:
-
-```go
-func client(ctx context.Context, rwc io.ReadWriteCloser) error {
-    // Create a connection that we can use to get the HashFactory.
-    conn := rpc.NewConn(rpc.NewStreamTransport(rwc), nil) // nil sets default options
-    defer conn.Close()
-
-    // Get the "bootstrap" interface.  This is the capability set with
-    // rpc.MainInterface on the remote side.
-    hf := hashes.HashFactory{Client: conn.Bootstrap(ctx)}
-
-    // Now we can call methods on hf, and they will be sent over c.
-    // The NewSha1 method does not have any parameters we can set, so we
-    // pass a nil function.
-    f, free := hf.NewSha1(ctx, nil)
-    defer free()
-
-    // 'NewSha1' returns a future, which allows us to pipeline calls to
-    // returned values before they are actually delivered.  Here, we issue
-    // calls to an as-of-yet-unresolved Sha1 instance.
-    s := f.Hash()
-
-    // s refers to a remote Hash.  Method calls are delivered in order.
-    f, free = s.Write(ctx, func(p hashes.Hash_write_Params) error {
-        return p.SetData([]byte("Hello, "))
-    })
-    defer free()
-    f, free = s.Write(ctx, func(p hashes.Hash_write_Params) error {
-        return p.SetData([]byte("World!"))
-    })
-    defer free()
-
-    // Get the sum, waiting for the result.
-    f, free = s.Sum(ctx, nil)
-    defer free()
-    result, err := f.Struct()
-    if err != nil {
-        return err
-    }
-
-    // Display the result.
-    sha1Val, err := result.Hash()
-    if err != nil {
-        return err
-    }
-    fmt.Printf("sha1: %x\n", sha1Val)
-    return nil
-}
-
 func main() {
-    ctx := context.Background()
-    c1, c2 := net.Pipe()
-    go serveHash(ctx, c1)
-    client(ctx, c2)
+	ctx := context.Background()
+
+	// minic the network with a net pipe
+	// what you call it doesn't matter, they're just named this
+	// way so it's easier to understand
+	serverSideConn, clientSideConn := net.Pipe()
+
+	// "start the server"
+	go serveLogger(ctx, serverSideConn)
+
+	// now we build a client with the defaults
+	clientConn := rpc.NewConn(rpc.NewStreamTransport(clientSideConn), nil)
+	defer clientConn.Close()
+
+	// now we generate the "client"
+	// it's just called "logger" to make it a bit easier to understand
+	logger := pkg.Logger{Client: clientConn.Bootstrap(ctx)}
+
+	// send an info message!
+	// we have to set the params in the delegate because of how capnp
+	// might wait to send the message, so this allows it to allocate memory
+	// more effectively.
+	_, freeInfoMsg := logger.Info(ctx, func(params pkg.Logger_info_Params) error {
+		err := params.SetMsg("info message!")
+		if err != nil {
+			return err
+		}
+		return nil
+	})
+	defer freeInfoMsg()
+
+	logLevelResponse, freelogLevelResp := logger.GetLogLevel(ctx, func(params pkg.Logger_getLogLevel_Params) error {
+		return nil
+	})
+	defer freelogLevelResp()
+
+	logLevelResults, err := logLevelResponse.Struct()
+	if err != nil {
+		panic(err)
+	}
+
+	level, err := logLevelResults.Level()
+	if err != nil {
+		panic(err)
+	}
+
+	fmt.Printf("log level is %d", logLevelReverseAdapter[level.Level()])
 }
+
+var logLevelReverseAdapter = map[pkg.Level_LogLevel]LogLevel{
+	pkg.Level_LogLevel_debug: LogLevel(0),
+	pkg.Level_LogLevel_info:  LogLevel(1),
+	pkg.Level_LogLevel_error: LogLevel(2),
+}
+
+// ILogger is the internal golang implementation
+type ILogger interface {
+	Debug(msg string)
+	Info(msg string)
+	Error(msg string)
+	GetLogLevel() LogLevel
+}
+
+type LogLevel uint16
+
+var _ ILogger = (*internalLogger)(nil)
+
+type internalLogger struct {
+	logger *log.Logger
+}
+
+func (il *internalLogger) Debug(msg string) {
+	il.logger.Print(msg)
+}
+
+func (il *internalLogger) Info(msg string) {
+	il.logger.Print(msg)
+}
+
+func (il *internalLogger) Error(msg string) {
+	il.logger.Fatal(msg)
+}
+
+func (il *internalLogger) GetLogLevel() LogLevel {
+	return LogLevel(0)
+}
+
+var logLevelAdapter = map[LogLevel]pkg.Level_LogLevel{
+	0: pkg.Level_LogLevel_debug,
+	1: pkg.Level_LogLevel_info,
+	2: pkg.Level_LogLevel_error,
+}
+
+var _ pkg.Logger_Server = (*loggerAdapterServer)(nil)
+
+type loggerAdapterServer struct {
+	*internalLogger
+}
+
+func (las *loggerAdapterServer) Debug(_ context.Context, call pkg.Logger_debug) error {
+	msgPayload, err := call.Args().Msg()
+	if err != nil {
+		return err
+	}
+
+	las.internalLogger.Debug(msgPayload)
+	return nil
+}
+
+func (las *loggerAdapterServer) Info(_ context.Context, call pkg.Logger_info) error {
+	msgPayload, err := call.Args().Msg()
+	if err != nil {
+		return err
+	}
+
+	las.internalLogger.Info(msgPayload)
+	return nil
+}
+
+func (las *loggerAdapterServer) Error(_ context.Context, call pkg.Logger_error) error {
+	msgPayload, err := call.Args().Msg()
+	if err != nil {
+		return err
+	}
+
+	las.internalLogger.Error(msgPayload)
+	return nil
+}
+
+func (las *loggerAdapterServer) GetLogLevel(_ context.Context, call pkg.Logger_getLogLevel) error {
+	results, err := call.AllocResults()
+	if err != nil {
+		return err
+	}
+
+	level := logLevelAdapter[las.internalLogger.GetLogLevel()]
+
+	levelMsg, err := results.NewLevel()
+	if err != nil {
+		return err
+	}
+	levelMsg.SetLevel(level)
+
+	return nil
+}
+
+func serveLogger(ctx context.Context, rwc io.ReadWriteCloser) error {
+	// Create a new locally implemented logger.
+	main := pkg.Logger_ServerToClient(&loggerAdapterServer{
+		internalLogger: &internalLogger{logger: log.New(os.Stdout, "", log.LstdFlags)},
+	}, &server.Policy{MaxConcurrentCalls: 250})
+
+	// Listen for calls, using the logger as the bootstrap interface.
+	conn := rpc.NewConn(rpc.NewStreamTransport(rwc), &rpc.Options{
+		BootstrapClient: main.Client,
+	})
+	defer conn.Close()
+
+	// Wait for connection to abort.
+	select {
+	case <-conn.Done():
+		return nil
+	case <-ctx.Done():
+		return conn.Close()
+	}
+}
+
 ```
 
 For the sake of simplicity, this example uses an in-memory pipe, but you can use TCP connections, Unix pipes, or any other type that implements `io.ReadWriteCloser`.
