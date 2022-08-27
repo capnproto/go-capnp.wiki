@@ -288,7 +288,7 @@ func serveLogger(ctx context.Context, rwc io.ReadWriteCloser) error {
 	// Create a new locally implemented logger.
 	main := pkg.Logger_ServerToClient(&loggerAdapterServer{
 		internalLogger: &internalLogger{logger: log.New(os.Stdout, "", log.LstdFlags)},
-	}, &server.Policy{MaxConcurrentCalls: 250})
+	})
 
 	// Listen for calls, using the logger as the bootstrap interface.
 	conn := rpc.NewConn(rpc.NewStreamTransport(rwc), &rpc.Options{
@@ -531,7 +531,7 @@ func serveLogger(ctx context.Context, rwc io.ReadWriteCloser) error {
 	// Create a new locally implemented logger.
 	main := pkg.Logger_ServerToClient(&loggerAdapterServer{
 		internalLogger: &internalLogger{logger: log.New(os.Stdout, "", log.LstdFlags)},
-	}, &server.Policy{MaxConcurrentCalls: 250})
+	})
 
 	// Listen for calls, using the logger as the bootstrap interface.
 	conn := rpc.NewConn(rpc.NewStreamTransport(rwc), &rpc.Options{
