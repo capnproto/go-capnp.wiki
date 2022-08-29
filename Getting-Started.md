@@ -190,7 +190,7 @@ func (Arith) Multiply(ctx context.Context, call Arith_multiply) error {
 	if err != nil {
 		return err
 	}
-	
+
 	res.SetProduct(call.Args().A() * call.Args().B())
 	return nil
 }
