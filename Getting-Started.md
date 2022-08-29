@@ -289,6 +289,10 @@ A few additional words on the Future type are in order.  If your RPC method retu
 [rpc]: https://capnproto.org/rpc.html
 [pipelining]: https://capnproto.org/news/2013-12-13-promise-pipelining-capnproto-vs-ice.html
 
+## Next Steps
+
+At this point, it would be a good idea to get familiar with Go Cap'n Proto's [reference-counting model](https://github.com/capnproto/go-capnproto2/wiki/Ref-Counting).  It will allow you to understand and reason about the lifetime of interface types, or *capabilities*, in your code.
+
 ## Further Reading
 
 For more details on writing schemas, see the [Cap'n Proto language reference][schema].
