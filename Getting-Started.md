@@ -221,7 +221,7 @@ The following snippet instantiates an `arith.Arith` server, and exports it over 
 // Create a new locally implemented arith server.
 server := arith.Arith_ServerToClient(arith.ArithServer{})
 
-// Listen for calls, using the logger as the bootstrap interface.
+// Listen for calls, using the server as the bootstrap interface.
 // The 'rwc' parameter can be any io.ReadWriteCloser, usually net.Conn.
 conn := rpc.NewConn(rpc.NewStreamTransport(rwc), &rpc.Options{
 	// The BootstrapClient is the RPC interface that will be made available
