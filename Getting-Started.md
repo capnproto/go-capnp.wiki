@@ -206,7 +206,7 @@ func (Arith) Divide(ctx context.Context, call Arith_divide) error {
 	}
 
 	res.SetQuo(call.Args().A() / call.Args().B())
-	res.SetRem(call.Args().A() / call.Args().B())
+	res.SetRem(call.Args().A() % call.Args().B())
 	return nil
 }
 ```
