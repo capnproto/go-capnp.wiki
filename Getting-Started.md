@@ -136,7 +136,7 @@ Lastly, [packed encodings](https://capnproto.org/encoding.html#Packing) are supp
 
 ## Remote calls using interfaces
 
-Serializing data structures is useful, but the real power of Cap'n Proto is [the RPC Protocol][rpc], based on [Object Capabilities](http://habitatchronicles.com/2017/05/what-are-capabilities/comment-page-1/).  Although you do not need to know anything about Object Capabilities to use Cap'n Proto RPC, it is an immensely powerful tool for writing secure systems, and the previous link provides a good conceptual introduction.
+Serializing data structures is useful, but the real power of Cap'n Proto is [the RPC Protocol][rpc], based on [Object Capabilities](http://habitatchronicles.com/2017/05/what-are-capabilities/).  Although you do not need to know anything about Object Capabilities to use Cap'n Proto RPC, it is an immensely powerful tool for writing secure systems, and the previous link provides a good conceptual introduction.
 
 But for now, let's skip over the theory and proceed by example.
 ### Schema
