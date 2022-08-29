@@ -1,3 +1,5 @@
+>⚠️ **NOTE:** This page is WIP.  All the essential information is there, but we really ought to make it more digestible.  If something doesn't make sense, _please_ don't give up.  Drop us a line, instead!
+
 ## Rules for Ref Counting
 
 1. Each reference to a capability has an "owner." The owner is responsible for calling `.Release()` on the reference when it is no longer needed.
