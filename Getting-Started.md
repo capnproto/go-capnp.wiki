@@ -174,7 +174,7 @@ You should take a moment to inspect the generated types in `arith.capnp.go`.  Fo
 
 Notice that the only missing piece is the `Arith_Server` implementation.  We'll define that below.
 
->☝️ **NOTE:**  the ability to provide multiple implementations of an RPC server is an extremely powerful pattern.  It allows you to do such things as provide mock implementations for testing, or restricted/revokable interface providers for capability-based security.
+>☝️ **NOTE:**  the ability to provide multiple implementations of an RPC server is an extremely powerful pattern.  It allows you to create such things as mock implementations for testing, and restricted/revokable interface providers for capability-based security.
 
 Let's define our `Arith` server.  In the same directory, create an `arith.go` file and paste in the following code:
 
