@@ -253,7 +253,7 @@ defer conn.Close()
 // It is safe to cancel the context after `Bootstrap` returns.
 a := Arith(conn.Bootstrap(ctx))
 
-// Okay! Let's make a n RPC call!
+// Okay! Let's make an RPC call!
 //
 // There are a few things to notice here:
 //  1. We pass a callback function to set parameters on the RPC call.  If the
