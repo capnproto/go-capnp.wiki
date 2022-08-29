@@ -326,7 +326,7 @@ func main() {
 
 	// now we generate the "client"
 	// it's just called "logger" to make it a bit easier to understand
-	logger := pkg.Logger{Client: clientConn.Bootstrap(ctx)}
+	logger := pkg.Logger(clientConn.Bootstrap(ctx))
 
 	// send an info message!
 	// we have to set the params in the delegate because of how capnp
@@ -397,7 +397,7 @@ func main() {
 
 	// now we generate the "client"
 	// it's just called "logger" to make it a bit easier to understand
-	logger := pkg.Logger{Client: clientConn.Bootstrap(ctx)}
+	logger := pkg.Logger(clientConn.Bootstrap(ctx))
 
 	// send an info message!
 	// we have to set the params in the delegate because of how capnp
@@ -535,7 +535,7 @@ func serveLogger(ctx context.Context, rwc io.ReadWriteCloser) error {
 
 	// Listen for calls, using the logger as the bootstrap interface.
 	conn := rpc.NewConn(rpc.NewStreamTransport(rwc), &rpc.Options{
-		BootstrapClient: main.Client,
+		BootstrapClient: capnp.Client(main),
 	})
 	defer conn.Close()
 
