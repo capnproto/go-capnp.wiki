@@ -42,7 +42,7 @@ To compile this schema into Go code, run the following command:
 capnp compile -I$GOPATH/src/capnproto.org/go/capnp/std -ogo foo/books.capnp
 ```
 
-This generates the file `foo/books.capnp.go`.  Note that the path matches the one from the `import` annotation.
+This generates the file `foo/books.capnp.go`.  Note that the output path must correspond to the one in your `import` annotation.
 
 If you encounter the error:
 
