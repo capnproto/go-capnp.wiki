@@ -52,4 +52,4 @@ In the next section, we will show how you can write these structs to a file or t
 
 # Next
 
-Now that you have generated Go code, you should [learn how to marshal and unmarshal](https://github.com/capnproto/go-capnproto2/wiki/Marshalling-and-Unmarshalling-Data) them.
+Now that you have generated code from your schema, you should [learn how to work with Cap'n Proto types](https://github.com/capnproto/go-capnproto2/wiki/Working-with-Cap'n-Proto-Types).
