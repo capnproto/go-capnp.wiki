@@ -12,6 +12,8 @@ GO111MODULE=off go get -u capnproto.org/go/capnp/v3/  # install go-capnproto to 
 
 Cap'n Proto works by generating code: your schema can be converted to code for [any language that Cap'n Proto supports][otherlang].
 
+### Example Schema File
+
 Consider the following schema, stored in `foo/books.capnp`:
 
 ```capnp
@@ -36,21 +38,23 @@ capnpc-go requires that two [annotations](https://capnproto.org/language.html#an
 
 Compilation will fail unless these annotations are present.
 
-To compile this schema into Go code, run the following command:
+### Compiling the Schema
+
+> ❗**Before you begin**❗
+>
+> Ensure your `$PATH` is set to include `$GOPATH/bin`. 
+> [Ask us for help](https://matrix.to/#/#go-capnp:matrix.org) if you're stuck.
+
+To compile this schema into Go code, run the following command.   Note that the source path `/foo/books.capnp` must correspond to the import path declared in your annotations.
 
 ```bash
 capnp compile -I$GOPATH/src/capnproto.org/go/capnp/std -ogo foo/books.capnp
 ```
 
-This generates the file `foo/books.capnp.go`.  Note that the output path must correspond to the one in your `import` annotation.
+This will output the `foo/books.capnp.go` file.
 
-If you encounter the error:
+> **Tip** 👉 For more compilation options, see `capnp compile --help`.
 
-```bash
-go: no such plugin (executable should be 'capnpc-go')
-go: plugin failed: exit code 1
-```
-then ensure your `$PATH` is set to include `$GOPATH/bin` (e.g. `export PATH=$PATH:$GOPATH/bin` or similar).
 
 ### Marshaling and Unmarshaling Data
 
