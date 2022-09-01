@@ -1,4 +1,4 @@
-# Installation
+# Toolchain & Configuration
 
 First, [install the Cap'n Proto tools](https://capnproto.org/install.html).
 
