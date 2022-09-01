@@ -1,3 +1,5 @@
+# Code Generation
+
 Cap'n Proto works by generating code.  First, you create a schema using [Cap'n Proto's interface-definition language (IDL)](https://capnproto.org/language.html).  Then, you feed this schema into the Cap'n Proto compiler, which generates the corresponding code in your native language.  Compiler plugins exist for [most major languages](https://capnproto.org/otherlang.html).
 
 ## Example Schema File
