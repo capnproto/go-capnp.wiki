@@ -42,7 +42,7 @@ Compilation will fail unless these annotations are present.
 
 > ❗**Before you begin**❗
 >
-> Ensure your `$PATH` is set to include `$GOPATH/bin`. 
+> Ensure your shell's `$PATH` variable includes `$GOPATH/bin`.
 > [Ask us for help](https://matrix.to/#/#go-capnp:matrix.org) if you're stuck.
 
 To compile this schema into Go code, run the following command.   Note that the source path `/foo/books.capnp` must correspond to the import path declared in your annotations.
