@@ -1,4 +1,4 @@
-## Installation
+# Installation
 
 First, [install the Cap'n Proto tools](https://capnproto.org/install.html).
 
@@ -8,11 +8,13 @@ go install capnproto.org/go/capnp/v3/capnpc-go@latest  # install go compiler plu
 GO111MODULE=off go get -u capnproto.org/go/capnp/v3/  # install go-capnproto to $GOPATH
 ```
 
-## Compiling Schema Files
+Lastly, ensure `$GOPATH/bin` has been added to your shell's `$PATH` variable.  If you're unsure how to do this, you can [ask us for help](https://matrix.to/#/#go-capnp:matrix.org).
+
+# Compiling Schema Files
 
 Cap'n Proto works by generating code: your schema can be converted to code for [any language that Cap'n Proto supports][otherlang].
 
-### Example Schema File
+## Example Schema File
 
 Consider the following schema, stored in `foo/books.capnp`:
 
@@ -38,7 +40,7 @@ capnpc-go requires that two [annotations](https://capnproto.org/language.html#an
 
 Compilation will fail unless these annotations are present.
 
-### Compiling the Schema
+## Compiling the Schema
 
 > ❗**Before you begin**❗
 >
@@ -51,14 +53,29 @@ To compile this schema into Go code, run the following command.   Note that the 
 capnp compile -I$GOPATH/src/capnproto.org/go/capnp/std -ogo foo/books.capnp
 ```
 
-This will output the `foo/books.capnp.go` file.
-
 > **Tip** 👉 For more compilation options, see `capnp compile --help`.
 
+This will output the `foo/books.capnp.go` file, containing Go structs that can be imported into your programs.  These are ordinary Go types that represent the schema you declared in `books.capnp`.  Each has accessor methods corresponding to the fields declared in the schema.  For example, the `Book` struct will have the methods `Title() (string, error)` and `SetTitle(string) error`.
 
-### Marshaling and Unmarshaling Data
+In the next section, we will show how you can write these structs to a file or transmit them over the network.
 
-The data structures contained in `foo/books.capnp.go` are special Go structs that can be imported into your programs.  Moreover, these can be written to byte-streams.
+# Marshaling and Unmarshaling Data
+
+Technically speaking, there is no (un)marshal step when transmitting Cap'n Proto structs over the wire.  The Go types you compiled in the previous step are wrappers around a `[]byte` buffer, whose getters and setters operate on specific offsets.  To send these types over the wire, you need only send the underlying buffer.
+
+In this sense, operations like `Marshal` and `Unmarshal` are misnomers.  Nevertheless, we use this terminology for three reasons:
+
+1. it is familiar to most Go developers,
+2. it conveys the pattern for effective use (unmarshal bytes into structs; marshal structs into bytes)
+3. it provides an obvious place for hooking in Cap'n Proto's [packed encoding](https://capnproto.org/encoding.html#packing).
+
+In the present section, we will show you how to obtain a `[]byte` buffer from your Cap'n Proto types that can be written to a file or network socket, and we will show you how to perform the reverse operation:  transforming a `[]byte` buffer into one of your Cap'n Proto types.  Lastly, we will show you how you can use the `Encoder` and `Decoder` types to stream capnp messages over any `io.Writer` or `io.Reader`, respectively.
+
+## Marshalling and Unmarshalling
+
+// TODO
+
+## Streaming
 
 ```go
 package main
@@ -138,12 +155,12 @@ Lastly, [packed encodings](https://capnproto.org/encoding.html#Packing) are supp
 - [`MarshalPacked`](https://pkg.go.dev/capnproto.org/go/capnp/v3#MarshalPacked)
 - [`UnmarshalPacked`](https://pkg.go.dev/capnproto.org/go/capnp/v3#UnmarshalPacked)
 
-## Remote calls using interfaces
+# Remote calls using interfaces
 
 Serializing data structures is useful, but the real power of Cap'n Proto is [the RPC Protocol][rpc], based on [Object Capabilities](http://habitatchronicles.com/2017/05/what-are-capabilities/).  Although you do not need to know anything about Object Capabilities to use Cap'n Proto RPC, it is an immensely powerful tool for writing secure systems, and the previous link provides a good conceptual introduction.
 
 But for now, let's skip over the theory and proceed by example.
-### Schema
+## Schema
 
 Capnp RPC operates on `interface` types in your schema.  We will begin by reproducing the `Arith` RPC server from the Go [Standard Library RPC package documentation](https://pkg.go.dev/net/rpc).
 
@@ -168,7 +185,7 @@ Now, compile the schema as before:
 capnp compile -I$GOPATH/src/capnproto.org/go/capnp/std -ogo arith.capnp
 ```
 
-### Server Implementation
+## Server Implementation
 
 You should take a moment to inspect the generated types in `arith.capnp.go`.  For interface declarations in your schema, the capnp compiler generates several types:
 
@@ -215,7 +232,7 @@ func (Arith) Divide(ctx context.Context, call Arith_divide) error {
 }
 ```
 
-### Making RPC calls
+## Making RPC calls
 
 We now have a working RPC server implementation for our schema interface.  Let's begin by starting a server and listening for incoming RPC calls.
 
@@ -297,7 +314,7 @@ A few additional words on the Future type are in order.  If your RPC method retu
 
 At this point, it would be a good idea to get familiar with Go Cap'n Proto's [reference-counting model](https://github.com/capnproto/go-capnproto2/wiki/Ref-Counting).  It will allow you to understand and reason about the lifetime of interface types, or *capabilities*, in your code.
 
-## Further Reading
+# Further Reading
 
 For more details on writing schemas, see the [Cap'n Proto language reference][schema].
 The [capnp package docs][pkg-capnp] detail the encoding and client API, whereas the [rpc package docs][pkg-capnp] detail how to initiate an RPC connection.
