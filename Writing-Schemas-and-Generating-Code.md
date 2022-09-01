@@ -1,6 +1,14 @@
 # Code Generation
 
-Cap'n Proto works by generating code.  First, you create a schema using [Cap'n Proto's interface-definition language (IDL)](https://capnproto.org/language.html).  Then, you feed this schema into the Cap'n Proto compiler, which generates the corresponding code in your native language.  Compiler plugins exist for [most major languages](https://capnproto.org/otherlang.html).
+Cap'n Proto works by generating code.  First, you create a schema using [Cap'n Proto's interface-definition language (IDL)](https://capnproto.org/language.html).  Then, you feed this schema into the Cap'n Proto compiler, which generates the corresponding code in your native language.
+
+There is support for [other languages](https://capnproto.org/otherlang.html), too.
+
+## Before you Begin
+
+Ensure that you have installed the `capnp` compiler and the Go language plugin, and that your shell's `$PATH` variable includes `$GOPATH/bin`.  
+
+Refer to the [previous section](https://github.com/capnproto/go-capnproto2/wiki/Getting-Started) for instructions.
 
 ## Example Schema File
 
@@ -29,11 +37,6 @@ capnpc-go requires that two [annotations](https://capnproto.org/language.html#an
 Compilation will fail unless these annotations are present.
 
 ## Compiling the Schema
-
-> ❗**Before you begin**❗
->
-> Ensure your shell's `$PATH` variable includes `$GOPATH/bin`.
-> [Ask us for help](https://matrix.to/#/#go-capnp:matrix.org) if you're stuck.
 
 To compile this schema into Go code, run the following command.   Note that the source path `/foo/books.capnp` must correspond to the import path declared in your annotations.
 
