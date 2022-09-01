@@ -49,4 +49,4 @@ In the next section, we will show how you can write these structs to a file or t
 
 # Next
 
-[Marshalling and Unmarshalling Data](https://github.com/capnproto/go-capnproto2/wiki/Marshalling-and-Unmarshalling-Data)
+Now that you have generated Go code, you should [learn how to marshal and unmarshal](https://github.com/capnproto/go-capnproto2/wiki/Marshalling-and-Unmarshalling-Data) them.
