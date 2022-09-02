@@ -22,8 +22,6 @@ The code below creates a new `books.Book` from the schema you generated in the [
 package main
 
 import (
-    "os"
-
     "foo/books"
     "capnproto.org/go/capnp/v3"
 )
