@@ -1,19 +1,28 @@
-# Object Capabilities
+# Overview
 
-So far, we've used Cap'n Proto as a faster version of Protocol Buffers.  This is already a huge improvement, but the real power of Cap'n Proto lies in its high-performance [RPC protocol][rpc].
+So far, we've used Cap'n Proto as a faster version of Protocol Buffers.  This is already a huge improvement, but the real power of Cap'n Proto lies in its high-performance [RPC protocol][rpc].  Cap'n Proto RPC builds on the data serialization in much the same way as gRPC is built on Protocol Buffers.
 
-At its core, Cap'n Proto RPC is a distributed object protocol that allows you to call the methods of objects residing in remote hosts.  To do this, you first obtain a reference to the remote object, called a **capability**.  Calling a capability's methods performs RPC against the remote object.
+But unlike gRPC, Cap'n Proto RPC offers a rich [object capability model](https://en.wikipedia.org/wiki/Object-capability_model) and protocol-level optimizations including network path-shortening and promise pipelining (shown below).
 
-Cap'n Proto capabilities are first-class objects.  This means you can:
+<p align="center">
+  <img src="https://capnproto.org/images/time-travel.png" alt="Cap'n Proto Promise Pipelining"/>
+</p>
+
+
+## Object Capabilities
+
+At its core, Cap'n Proto RPC is a **distributed object protocol**.  It allows you to call methods on objects residing in remote hosts.  To do this, you first obtain a reference to the remote object, called a **capability**.  Method calls on the capability are translated into RPC calls against the object it points to.
+
+Capabilities are first-class objects, and this means you can:
 
 1. embed them in a Cap'n Proto `struct`,
 2. store them in a `List` type,
 3. pass them as arguments to RPC methods, and
 4. return them from RPC calls.
 
-This is a huge difference from typical protocols.  JSON-RPC, Go's `net/rpc`, gRPC and Thrift only allow you to address global URLs or singleton objects that are exported at startup.  In contrast, Cap'n Proto RPC allows you to create new objects at runtime, and share references to these objects over the network.  In other words:  object-oriented programming (OOP).
+This is a huge improvement over typical RPC protocols.  JSON-RPC, Go's `net/rpc`, gRPC and Thrift only allow you to address global URLs or singleton objects that are registered with the server.  In contrast, Cap'n Proto RPC allows you to dynamically create new objects at runtime, and share them over the network.  In other words, you can do object-oriented programming (OOP) over the network!
 
-This pattern of [Object Capabilities](http://habitatchronicles.com/2017/05/what-are-capabilities/) provides a powerful framework for writing secure, performant protocols.  We'll explore object capabilities in greater detail in an [advanced RPC tutorial](https://github.com/capnproto/go-capnproto2/wiki/RPC-and-Capability-Oriented-Design).
+This pattern of [Object Capabilities](http://habitatchronicles.com/2017/05/what-are-capabilities/) provides a powerful framework for writing secure, performant protocols.  We'll explore this paradigm in more detail in a [later chapter](https://github.com/capnproto/go-capnproto2/wiki/RPC-and-Capability-Oriented-Design).
 
 For now, let's skip over the theory and proceed by example.
 
