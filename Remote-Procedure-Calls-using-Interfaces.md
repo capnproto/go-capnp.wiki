@@ -2,7 +2,7 @@
 
 So far, we've used Cap'n Proto as a faster version of Protocol Buffers.  This is already a huge improvement, but the real power of Cap'n Proto lies in its high-performance [RPC protocol][rpc].  Cap'n Proto RPC builds on the data serialization in much the same way as gRPC is built on Protocol Buffers.
 
-But unlike gRPC, Cap'n Proto RPC offers a rich [object capability model](https://en.wikipedia.org/wiki/Object-capability_model) and protocol-level optimizations including network path-shortening and promise pipelining (shown below).
+But unlike gRPC, Cap'n Proto offers a rich [object capability model](https://en.wikipedia.org/wiki/Object-capability_model) and protocol-level optimizations, including network path-shortening and promise pipelining (shown below).
 
 <p align="center">
   <img src="https://capnproto.org/images/time-travel.png" alt="Cap'n Proto Promise Pipelining"/>
