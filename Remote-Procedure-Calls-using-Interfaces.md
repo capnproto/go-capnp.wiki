@@ -26,13 +26,17 @@ This pattern of [Object Capabilities](http://habitatchronicles.com/2017/05/what-
 
 For now, let's skip over the theory and proceed by example.
 
-**First**, you will learn how to declare a capability in your schema.  In this step, we'll also see how `capnp compile` uses this to generate a Go interface.  **Next**, you'll learn how to implement the capability server, _i.e._ the implementation for the Go interface generated in the previous step.  **Lastly**, you'll learn how to obtain a _capability_ that points to your server, share it with a remote host, and use it to make RPC calls.
+- **First**, you will learn how to declare a capability in your schema.  In this step, we'll also see how `capnp compile` uses this to generate a Go interface.
+- **Next**, you'll learn how to implement the capability server, _i.e._ the implementation for the Go interface generated in the previous step.
+- **Finally**, you'll learn how to obtain a _capability_ that points to your server, share it with a remote host, and use it to make RPC calls.
 
-## 1) Declare a Capability in your Schema
+## Declare a Capability in your Schema
 
-Capnp RPC operates on `interface` types in your schema.  We will begin by reproducing the `Arith` RPC server from the Go [Standard Library RPC package documentation](https://pkg.go.dev/net/rpc).
+We will begin by reproducing the `Arith` RPC server from the Go [Standard Library RPC package documentation](https://pkg.go.dev/net/rpc).
 
-Open a new file called `arith.capnp`, and copy/paste the following schema:
+We begin by defining a capability in the schema file.  Capabilities are declared via the `interface` keyword.  When the `capnp` compiler encounters an `interface` type in the schema, it will generate a capability type of the same name, along with a Go interface for the capability server.  We will examine both in more detail in a moment.
+
+For now, open a new file called `arith.capnp`, and copy/paste the following schema:
 
 ```capnp
 using Go = import "/go.capnp";
@@ -42,6 +46,7 @@ using Go = import "/go.capnp";
 $Go.package("arith");
 $Go.import("arith");
 
+# Declare the Arith capability, which provides multiplication and division.
 interface Arith {
 	multiply @0 (a :Int64, b :Int64) -> (:product :Int64);
 	divide   @1 (num :Int64, denom :Int64) -> (quo :Int64, rem :Int64);
@@ -71,7 +76,7 @@ You should take a moment to inspect the generated types in `arith.capnp.go`.  Fo
 | `Arith_<method>_Results` | `struct` | The results of an RPC call, _e.g._ `Arith_multiply_Results`. |
 | `Arith_<method>_Results_Future` | `struct` | A [promise type](https://en.wikipedia.org/wiki/Futures_and_promises).  Represents in-flight RPC request, _e.g._ `Arith_multiply_Results_Future`.<br />Resolves to `Arith_<method>_Results`.|
 
-## 2) Implement the Server Interface
+## Implement the Server Interface
 
 Now that we have compiled our schema and inspected the generated Go code, let's write an implementation for `Arith_Server`.  Most of the time, you will only write one implementation for your capability.  Note however that because `Arith_Server` is just an ordinary Go interface, you can have multiple implementations in your program.  Common uses for this are to create mock implementations for testing, and to implement restricted or revokable capabilities.  We will explore both patterns in a later chapter.  For now, let's keep it simple.
 
@@ -110,7 +115,7 @@ func (Arith) Divide(ctx context.Context, call Arith_divide) error {
 }
 ```
 
-## 3) Share the Capability and Perform RPC
+## Share the Capability and Perform RPC
 
 We now have a working RPC server implementation for our schema interface.  Let's begin by starting a server and listening for incoming RPC calls.
 
