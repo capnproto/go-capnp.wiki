@@ -1,8 +1,21 @@
-# Object Capabilities
+# Distributed Objects, RPC, and Capabilities
 
-Serializing data structures is useful, but the real power of Cap'n Proto is [the RPC Protocol][rpc], based on [Object Capabilities](http://habitatchronicles.com/2017/05/what-are-capabilities/).  Although you do not need to know anything about Object Capabilities to use Cap'n Proto RPC, it is an immensely powerful tool for writing secure systems, and the previous link provides a good conceptual introduction.
+So far, we've used Cap'n Proto as a faster version of Protocol Buffers.  This is already a huge improvement, but the real power of Cap'n Proto lies in its high-performance [RPC protocol][rpc].
 
-But for now, let's skip over the theory and proceed by example.
+At its core, Cap'n Proto RPC is a distributed object protocol that allows you to call the methods of objects residing in remote hosts.  To do this, you first obtain a reference to the remote object, called a **capability**.  Calling a capability's methods performs RPC against the remote object.
+
+Cap'n Proto capabilities are first-class objects.  This means you can:
+
+1. embed them in a Cap'n Proto `struct`,
+2. store them in a `List` type,
+3. pass them as parameters to RPC calls (_i.e._ pass them as arguments to method calls on other capabilities), and
+4. return them from RPC calls.
+
+This is a huge difference from typical protocols.  JSON-RPC, Go's `net/rpc`, gRPC and Thrift only allow you to address global URLs or singleton objects that are exported at startup.  In contrast, Cap'n Proto RPC allows you to create new objects at runtime, and share references to these objects over the network.  In other words:  object-oriented programming (OOP).
+
+This pattern of [Object Capabilities](http://habitatchronicles.com/2017/05/what-are-capabilities/) provides a powerful framework for writing secure, performant protocols.  We'll explore object capabilities in greater detail in an [advanced RPC tutorial](https://github.com/capnproto/go-capnproto2/wiki/RPC-and-Capability-Oriented-Design).
+
+For now, let's skip over the theory and proceed by example.
 
 ## Declaring an RPC Capability in your Schema
 
@@ -33,7 +46,7 @@ capnp compile -I$GOPATH/src/capnproto.org/go/capnp/std -ogo arith.capnp
 
 You should take a moment to inspect the generated types in `arith.capnp.go`.  For interface declarations in your schema, the capnp compiler generates several types:
 
-1. A server interface:  `Arith_Server`
+1. A server interface:  `Arith_Server`.
 2. A client struct:  `Arith`
 3. `Param`, `Result` and `Future` types for each method of `Arith`
 
