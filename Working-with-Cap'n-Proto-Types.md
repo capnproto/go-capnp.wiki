@@ -1,6 +1,6 @@
 # Data Model
 
-The Go types you generated in the previous section are actually around a `[]byte` buffer, with getters and setters operate by indexing the buffer at specific offsets.  So technically speaking, **there there is no (un)marshal step** in Cap'n Proto.  Converting a generated type to and from `[]byte` is a simple matter of wrapping and unwrapping the buffer:  a constant-time operation on the order of nanoseconds.
+The Go types you generated in the previous section are actually wrappers around a `[]byte` buffer, with getters and setters that operate by indexing the buffer at specific offsets.  So technically speaking, **there there is no (un)marshal step** in Cap'n Proto.  Converting a generated type to and from `[]byte` is a simple matter of wrapping and unwrapping the buffer:  a constant-time operation on the order of nanoseconds.
 
 In this section, we will learn how to:
 
