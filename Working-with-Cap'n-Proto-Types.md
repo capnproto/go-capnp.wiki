@@ -113,6 +113,8 @@ if err != nil {
     panic(err)
 }
 
+// Again, don't worry about the meaning of "root" for now.
+// When in doubt, use the "root" version of functions.
 book, err := books.ReadRootBook(msg)
 if err != nil {
     panic(err)
