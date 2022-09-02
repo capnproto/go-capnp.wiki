@@ -102,7 +102,7 @@ if err != nil {
 
 In the above example, `Marshal` returns the book's underlying buffer unmodified.  To unmarshal it into a new `books.Book` object, you need to:
 
-1. call `capnp.Unmarshal` obtain a new `*capnp.Message`; then,
+1. call `capnp.Unmarshal` to obtain a new `*capnp.Message`; then,
 2. call `books.ReadRootBook`, passing in the newly-obtained message.
 
 Here is the code to do so:
