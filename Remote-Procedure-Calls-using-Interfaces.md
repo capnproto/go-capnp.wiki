@@ -8,7 +8,7 @@ Cap'n Proto capabilities are first-class objects.  This means you can:
 
 1. embed them in a Cap'n Proto `struct`,
 2. store them in a `List` type,
-3. pass them as parameters to RPC calls (_i.e._ pass them as arguments to method calls on other capabilities), and
+3. pass them as arguments to RPC methods, and
 4. return them from RPC calls.
 
 This is a huge difference from typical protocols.  JSON-RPC, Go's `net/rpc`, gRPC and Thrift only allow you to address global URLs or singleton objects that are exported at startup.  In contrast, Cap'n Proto RPC allows you to create new objects at runtime, and share references to these objects over the network.  In other words:  object-oriented programming (OOP).
