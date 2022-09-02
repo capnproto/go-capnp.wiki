@@ -156,4 +156,4 @@ A few additional words on the Future type are in order.  If your RPC method retu
 
 # Next
 
-Now that you've learned the basics of Cap'n Proto RPC, you are ready to learn about [advanced RPC features and capability-oriented design](https://github.com/capnproto/go-capnproto2/wiki/RPC-and-Capability-Oriented-Design).
+Now that you've learned the basics of Cap'n Proto RPC, you are ready to [learn more about object capabilities and advanced RPC](https://github.com/capnproto/go-capnproto2/wiki/RPC-and-Capability-Oriented-Design).
