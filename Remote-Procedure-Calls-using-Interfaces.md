@@ -26,7 +26,9 @@ This pattern of [Object Capabilities](http://habitatchronicles.com/2017/05/what-
 
 For now, let's skip over the theory and proceed by example.
 
-## Declaring an RPC Capability in your Schema
+**First**, you will learn how to declare a capability in your schema.  In this step, we'll also see how `capnp compile` uses this to generate a Go interface.  **Next**, you'll learn how to implement the capability server, _i.e._ the implementation for the Go interface generated in the previous step.  **Lastly**, you'll learn how to obtain a _capability_ that points to your server, share it with a remote host, and use it to make RPC calls.
+
+## 1) Declare a Capability in your Schema
 
 Capnp RPC operates on `interface` types in your schema.  We will begin by reproducing the `Arith` RPC server from the Go [Standard Library RPC package documentation](https://pkg.go.dev/net/rpc).
 
@@ -51,7 +53,7 @@ Now, compile the schema as before:
 capnp compile -I$GOPATH/src/capnproto.org/go/capnp/std -ogo arith.capnp
 ```
 
-## Server Implementation
+## 2) Implement the Server Interface
 
 You should take a moment to inspect the generated types in `arith.capnp.go`.  For interface declarations in your schema, the capnp compiler generates several types:
 
@@ -98,7 +100,7 @@ func (Arith) Divide(ctx context.Context, call Arith_divide) error {
 }
 ```
 
-## Making RPC calls
+## 3) Share the Capability and Perform RPC
 
 We now have a working RPC server implementation for our schema interface.  Let's begin by starting a server and listening for incoming RPC calls.
 
