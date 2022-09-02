@@ -1,4 +1,4 @@
-# Distributed Objects, RPC, and Capabilities
+# Object Capabilities
 
 So far, we've used Cap'n Proto as a faster version of Protocol Buffers.  This is already a huge improvement, but the real power of Cap'n Proto lies in its high-performance [RPC protocol][rpc].
 
