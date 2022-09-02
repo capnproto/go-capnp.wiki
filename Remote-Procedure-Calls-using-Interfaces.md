@@ -154,17 +154,6 @@ A few additional words on the Future type are in order.  If your RPC method retu
 [rpc]: https://capnproto.org/rpc.html
 [pipelining]: https://capnproto.org/news/2013-12-13-promise-pipelining-capnproto-vs-ice.html
 
-## Next Steps
+# Next
 
-At this point, it would be a good idea to get familiar with Go Cap'n Proto's [reference-counting model](https://github.com/capnproto/go-capnproto2/wiki/Ref-Counting).  It will allow you to understand and reason about the lifetime of interface types, or *capabilities*, in your code.
-
-# Further Reading
-
-For more details on writing schemas, see the [Cap'n Proto language reference][schema].
-The [capnp package docs][pkg-capnp] detail the encoding and client API, whereas the [rpc package docs][pkg-capnp] detail how to initiate an RPC connection.
-
-[schema]: https://capnproto.org/language.html
-[pkg-capnp]: https://pkg.go.dev/capnproto.org/go/capnp/v3
-[pkg-rpc]: https://pkg.go.dev/capnproto.org/go/capnp/v3/rpc
-[capnproto]: https://capnproto.org/
-[otherlang]: https://capnproto.org/otherlang.html
+Now that you've learned the basics of Cap'n Proto RPC, you are ready to learn about [advanced RPC features and capability-oriented design](https://github.com/capnproto/go-capnproto2/wiki/RPC-and-Capability-Oriented-Design).
