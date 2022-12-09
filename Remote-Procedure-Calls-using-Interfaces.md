@@ -112,7 +112,7 @@ func (ArithServer) Multiply(ctx context.Context, call Arith_multiply) error {
 // Divide is analogous to Multiply.  All capability server methods follow the
 // same pattern.
 func (ArithServer) Divide(ctx context.Context, call Arith_divide) error {
-	if call.Args().B() == 0 {
+	if call.Args().Denom() == 0 {
 		return errors.New("divide by zero")
 	}
 
