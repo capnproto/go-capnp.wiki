@@ -12,3 +12,9 @@
 ### Special Cases
 
 1. [ [BUG](https://github.com/capnproto/go-capnproto2/issues/214) ] Passing the last reference for a capability to itself causes a deadlock.
+
+### Brief Go Reference Counting Diversion
+
+Golang already handles object reference counting and garbage-collecting them after they are not used any more.
+
+Capnproto adds to that by closely tying state to the Actor in [Actor Model theory](https://en.wikipedia.org/wiki/Actor_model_theory) and explicitly garbage collecting it. This helps debuggability.
